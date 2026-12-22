@@ -29,8 +29,8 @@ export class OrderItemService {
       const product = await this.productService.findOne(
         createOrderItemDto.productId,
       );
-      if (!product) {
-        throw new Error(
+      if (!product || !product.isActive) {
+        throw new BadRequestException(
           `Product with ID ${createOrderItemDto.productId} not found`,
         );
       }

@@ -7,6 +7,7 @@ import { Product } from 'src/products/entities/product.entity';
 import { User } from 'src/users/entities/user.entity';
 import { Review } from './entities/review.entity';
 import { OrdersService } from 'src/orders/orders.service';
+import { GetReviewsQueryDto } from './dto/get-review-dto';
 
 @Injectable()
 export class ReviewService {
@@ -85,23 +86,40 @@ export class ReviewService {
 
     return { message: 'Review deleted successfully' };
   }
-  async findAll() {
-    try {
-      const reviews = await this.reviewRepository.find({
-        relations: ['user', 'product'],
-      });
 
-      if (!reviews || reviews.length === 0) {
-        throw new NotFoundException('No reviews found');
-      }
+  async findAll(query: GetReviewsQueryDto) {
+  const page = parseInt(query.page || '1');
+  const limit = parseInt(query.limit || '10');
+  const skip = (page - 1) * limit;
 
-      return reviews;
-    } catch (error) {
-      if (error instanceof NotFoundException) {
-        throw error;
-      } else {
-        throw new InternalServerErrorException('Failed to fetch reviews');
-      }
-    }
+  const { productId, sort } = query;
+
+  const qb = this.reviewRepository
+    .createQueryBuilder('review')
+    .leftJoinAndSelect('review.user', 'user')
+    .leftJoinAndSelect('review.product', 'product');
+
+  // ✅ Filter by product
+  if (productId) {
+    qb.andWhere('product.id = :productId', { productId });
   }
+
+  // ✅ Sorting by rating
+  qb.orderBy('review.rating', sort || 'DESC');
+
+  // ✅ Pagination
+  qb.skip(skip).take(limit);
+
+  const [data, total] = await qb.getManyAndCount();
+
+  return {
+    data,
+    meta: {
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    },
+  };
+}
 }

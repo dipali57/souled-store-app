@@ -4,18 +4,22 @@ import { Home } from "../pages/Home";
 import { Login } from "../pages/Login";
 import { Register } from "../pages/Register";
 import { AuthPage } from "../pages/AuthPage";
-import { AdminLayout } from "../layout/AdminLayout";
 import AdminRoute from "./AdminRoute";
 import PrivateRoute from "./PrivateRoutes";
-import AdminDashboard from "../pages/admin/AdminDashboard";
 import { Products } from "../pages/products/Products";
 import { Cart } from "../pages/cart/Cart";
-import { AdminProducts } from "../pages/admin/AdminProducts";
 import { ProductDetail } from "../pages/products/ProductDetail";
 import { WishlistPage } from "../pages/wishlist/Wishlist";
 import Orders from "../pages/orders/Orders";
 import EditProfile from "../pages/user/components/EditProfile";
 import UserDashboard from "../pages/user/UserDashboard";
+import { AdminLayout } from "../admin/layout/AdminLayout";
+import Dashboard from "../admin/pages/Dashboard";
+import ProductsList from "../admin/pages/ProductList";
+import OrdersList from "../admin/pages/OrdersList";
+import CategoriesList from "../admin/pages/CategoriesList";
+import ReviewsList from "../admin/pages/ReviewsList";
+import UsersList from "../admin/pages/UsersList";
 
 export const AppRoutes = () => {
   return (
@@ -23,12 +27,10 @@ export const AppRoutes = () => {
       {/* ========== PUBLIC ROUTES - Visible to EVERYONE ========== */}
       <Route element={<MainLayout />}>
         <Route path="/" element={<Home />} />
-        <Route path="/product" element={<Products />} />
-        <Route path="/product/:id" element={<ProductDetail />} />
-        <Route path="/cart" element={<Cart />} />
-        <Route path="/wishlist" element={<WishlistPage />} />
-        <Route path="/orders" element={<Orders />} />
-        <Route path="/editProfile" element={<EditProfile />} />
+        {/* Product listing is public (it is already shown on the home page);
+            MEN / WOMEN tabs link here with ?category=men|women */}
+        <Route path="/products" element={<Products />} />
+
         <Route element={<AuthPage />}>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
@@ -42,26 +44,32 @@ export const AppRoutes = () => {
           </PrivateRoute>
         }
       >
+        <Route path="/product" element={<Products />} />
+        <Route path="/product/:id" element={<ProductDetail />} />
         {/* User Dashboard - only after login */}
+        <Route path="/editProfile" element={<EditProfile />} />
         <Route path="/dashboard" element={<UserDashboard />} />
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/wishlist" element={<WishlistPage />} />
+        <Route path="/orders" element={<Orders />} />
       </Route>
 
       {/* ========== PROTECTED ADMIN ROUTES - ADMIN ONLY ========== */}
       <Route
+        path="/admin"
         element={
           <AdminRoute>
             <AdminLayout />
           </AdminRoute>
         }
       >
-        <Route path="/admin" element={<Navigate to="/admin/dashboard" />} />
-        <Route path="/admin/dashboard" element={<AdminDashboard />} />
-        <Route path="/admin/products" element={<AdminProducts />} />
-        {/* 
-        <Route path="/admin/products/new" element={<AdminProductForm />} />
-        <Route path="/admin/products/:id" element={<AdminProductForm />} />
-        <Route path="/admin/orders" element={<AdminOrders />} />
-        <Route path="/admin/users" element={<AdminUsers />} /> */}
+        <Route index element={<Dashboard />} />
+        <Route path="dashboard" element={<Dashboard />} />
+        <Route path="products" element={<ProductsList />} />
+        <Route path="orders" element={<OrdersList />} />
+        <Route path="users" element={<UsersList />} />
+        <Route path="categories" element={<CategoriesList />} />
+        <Route path="reviews" element={<ReviewsList />} />
       </Route>
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>

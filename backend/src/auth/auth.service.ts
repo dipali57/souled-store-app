@@ -168,42 +168,6 @@ export class AuthService {
     }
   }
 
-  // async signIn(loginDto: LoginDTO) {
-  //   const user = await this.repo
-  //     .createQueryBuilder('user')
-  //     .addSelect('user.password')
-  //     .where('user.email = :email', { email: loginDto.email })
-  //     .getOne();
-
-  //   if (!user) {
-  //     throw new UnauthorizedException('Bad Credentials');
-  //   }
-
-  //   const isMatch = await this.verifyPassword(
-  //     loginDto.password,
-  //     user.password,
-  //   );
-
-  //   if (!isMatch) {
-  //     throw new UnauthorizedException('Bad Credentials');
-  //   }
-
-  //   const payload = {
-  //     id: user.id,
-  //     email: user.email,
-  //     firstName: user.firstName,
-  //     lastName: user.lastName,
-  //     gender: user.gender,
-  //     mobile: user.mobile,
-  //     sub: user.id,
-  //     role: user.role,
-  //   };
-
-  //   const token = await this.jwtService.signAsync(payload);
-  //     const { password, ...safeUser } = user;
-  //       return { token, user: safeUser };
-  // }
-
   async validateUser(email: string, password: string): Promise<any> {
     const user = await this.usersService.findUserByEmail(email);
     if (user && (await this.verifyPassword(password, user.password))) {

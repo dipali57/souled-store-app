@@ -70,6 +70,7 @@ export class UsersService {
         'updatedAt',
       ],
       order: { createdAt: 'DESC' },
+      //withDeleted: false
     });
   }
 
@@ -121,7 +122,6 @@ export class UsersService {
       user.password,
     );
 
-    console.log('isPassword', isPasswordValid);
     if (!isPasswordValid) {
       throw new BadRequestException('Current password is incorrect');
     }
@@ -145,13 +145,14 @@ export class UsersService {
   async remove(userId: number): Promise<{ message: string }> {
     const user = await this.usersRepository.findOne({
       where: { id: userId },
+      withDeleted: true
     });
 
     if (!user) {
       throw new NotFoundException('User not found');
     }
 
-    await this.usersRepository.delete({ id: userId });
+    await this.usersRepository.softDelete({ id: userId });
 
     return { message: 'User account deleted successfully' };
   }

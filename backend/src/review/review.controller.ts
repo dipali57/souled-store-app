@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Query,
+} from '@nestjs/common';
 import { ReviewService } from './review.service';
 import { CreateReviewDto } from './dto/create-review.dto';
 import { UpdateReviewDto } from './dto/update-review.dto';
@@ -8,16 +18,17 @@ import { RolesGuard } from 'src/auth/guards/roles.guards';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guards';
 import { Roles } from 'src/auth/decorators/roles.decorator';
 import { Role } from 'src/common/enums/user-role.enum';
+import { GetReviewsQueryDto } from './dto/get-review-dto';
 
 @Controller('review')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class ReviewController {
-   constructor(private readonly reviewService: ReviewService) {}
+  constructor(private readonly reviewService: ReviewService) {}
 
   @Get('all')
-  @Roles(Role.USER)
-  async findAll() {
-    return await this.reviewService.findAll();
+  @Roles(Role.ADMIN)
+  async findAll(@Query() query: GetReviewsQueryDto) {
+    return this.reviewService.findAll(query);
   }
 
   @Get()

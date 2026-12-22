@@ -1,0 +1,7 @@
+{
+  // Use the project's own TypeScript (5.8.2) instead of the VS Code bundled version,
+  // so editor diagnostics match the actual `tsc` / `nest build` output.
+  "typescript.tsdk": "backend/node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "js/ts.tsdk.path": "backend/node_modules/typescript/lib"
+}

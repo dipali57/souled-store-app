@@ -3,7 +3,15 @@ import { Category } from 'src/category/entities/category.entity';
 import { OrderItem } from 'src/order-item/entities/order-item.entity';
 import { Review } from 'src/review/entities/review.entity';
 import { Wishlist } from 'src/wishlist/entities/wishlist.entity';
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  OneToMany,
+  CreateDateColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 @Entity('products')
 export class Product {
@@ -16,13 +24,13 @@ export class Product {
   @Column()
   description: string;
 
-  @Column('decimal',  { precision: 10, scale: 2 })
+  @Column('decimal', { precision: 10, scale: 2 })
   price: number;
 
   @Column()
   stock: number;
 
-  @Column({nullable: true})
+  @Column({ nullable: true })
   sku: string;
 
   @Column()
@@ -43,6 +51,12 @@ export class Product {
   @Column({ default: true })
   isActive: boolean;
 
-  @OneToMany(() => Wishlist, w => w.product)
+  @OneToMany(() => Wishlist, (w) => w.product)
   wishlist: Wishlist[];
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

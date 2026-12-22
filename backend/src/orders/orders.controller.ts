@@ -39,6 +39,7 @@ export class OrdersController {
 
   //Place an order (checkout)
   @Post('checkout')
+  @Roles(Role.USER)
   checkout(@CurrentUser() user: User, @Body() checkoutDto: CheckoutDto) {
     return this.ordersService.checkout(user, checkoutDto.cartItemIds);
   }

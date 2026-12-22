@@ -34,7 +34,8 @@ export class ProductsService {
     // Join category for filtering
     queryBuilder
       .leftJoinAndSelect('product.category', 'category')
-      .leftJoinAndSelect('product.reviews', 'reviews');
+      .leftJoinAndSelect('product.reviews', 'reviews')
+      .where('product.isActive = :isActive', { isActive: true });
 
     // Filter by category if categoryId is provided
     if (categoryId) {
@@ -89,7 +90,9 @@ export class ProductsService {
     maxPrice?: number,
     search?: string,
   ) {
-    const query = this.productsRepository.createQueryBuilder('product');
+    const query = this.productsRepository
+      .createQueryBuilder('product')
+      .where('product.isActive = :isActive', { isActive: true });
 
     if (category) {
       query.andWhere('product.category = :category', { category });
@@ -102,7 +105,7 @@ export class ProductsService {
     }
     if (search) {
       query.andWhere(
-        'product.name ILIKE :search OR product.description ILIKE :search',
+        '(product.name ILIKE :search OR product.description ILIKE :search)',
         {
           search: `%${search}%`,
         },
@@ -136,8 +139,21 @@ export class ProductsService {
       throw new NotFoundException('Product not found');
     }
 
+    const { categoryId, ...fields } = dto;
+
+    // categoryId is not a column on Product, so resolve the relation explicitly
+    if (categoryId !== undefined) {
+      const category = await this.categoryRepository.findOne({
+        where: { id: categoryId },
+      });
+      if (!category) {
+        throw new NotFoundException('Category not found');
+      }
+      product.category = category;
+    }
+
     // update text fields
-    Object.assign(product, dto);
+    Object.assign(product, fields);
 
     // update image only if new file is sent
     if (file) {
@@ -202,9 +218,16 @@ export class ProductsService {
   }
 
   // Delete a product
+  // Soft delete: products are referenced by orders/carts, so we deactivate
+  // them instead of removing the row. Listing queries filter on isActive.
   async deleteProduct(id: number) {
-    // const product = await this.findOne(id);
-    // await this.productsRepository.remove(product);
-    return this.productsRepository.update(id, { isActive: false });
+    const result = await this.productsRepository.update(
+      { id, isActive: true },
+      { isActive: false },
+    );
+    if (!result.affected) {
+      throw new NotFoundException(`Product with ID ${id} not found`);
+    }
+    return { message: 'Product deleted successfully' };
   }
 }

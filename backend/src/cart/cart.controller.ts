@@ -54,6 +54,8 @@ export class CartController {
 
   //  Clear all items from cart
   @Delete()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.USER)
   async clearCart(@CurrentUser() user: User): Promise<void> {
     return this.cartService.clearCart(user.id);
   }

@@ -21,6 +21,10 @@ export class CartService {
     let cart = await this.cartRepository.findOne({
       where: { user: { id: userId } },
       relations: ['cartItems', 'cartItems.product', 'cartItems.product.category', 'user'],
+      // Without an explicit order Postgres returns rows in physical order, and
+      // an UPDATE writes a new row version, so the edited item jumped to the end.
+      // id never changes, so this keeps items in the order they were added.
+      order: { cartItems: { id: 'ASC' } },
     });
 
     if (!cart) {

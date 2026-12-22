@@ -8,7 +8,7 @@ interface OrderTrackingProps {
 const OrderTracking: React.FC<OrderTrackingProps> = ({ orderId, status }) => {
   const steps = [
     { label: "Order Placed", status: "Pending" },
-    { label: "Processing", status: "Processing" },
+    { label: "Confirmed", status: "Confirmed" },
     { label: "Shipped", status: "Shipped" },
     { label: "Delivered", status: "Delivered" },
   ];
@@ -21,6 +21,17 @@ const OrderTracking: React.FC<OrderTrackingProps> = ({ orderId, status }) => {
   };
 
   const currentStep = getCurrentStep();
+
+  if (["canceled", "cancelled"].includes(status.toLowerCase())) {
+    return (
+      <div className="py-6">
+        <h3 className="text-lg font-medium text-gray-900 mb-2">
+          Track Order #{orderId}
+        </h3>
+        <p className="text-red-600 font-medium">This order has been canceled.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="py-6">

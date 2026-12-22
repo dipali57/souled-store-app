@@ -3,7 +3,7 @@ import { Gender, Role } from 'src/common/enums/user-role.enum';
 import { Order } from 'src/orders/entities/order.entity';
 import { Review } from 'src/review/entities/review.entity';
 import { Wishlist } from 'src/wishlist/entities/wishlist.entity';
-import { Entity, PrimaryGeneratedColumn, Column, OneToOne, OneToMany, JoinColumn, Index, UpdateDateColumn, CreateDateColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, OneToOne, OneToMany, JoinColumn, Index, UpdateDateColumn, CreateDateColumn, DeleteDateColumn } from 'typeorm';
 
 @Entity('users')
 export class User {
@@ -48,6 +48,9 @@ export class User {
 
   @UpdateDateColumn()
   updatedAt: Date;
+
+  @DeleteDateColumn()
+  deletedAt: Date;
 
   @OneToOne(() => Cart, (cart) => cart.user)
   cart: Cart;

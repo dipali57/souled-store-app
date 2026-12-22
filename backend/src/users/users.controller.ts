@@ -20,6 +20,7 @@ import { Roles } from 'src/auth/decorators/roles.decorator';
 import { CurrentUser } from 'src/auth/decorators/user.decorator';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { UpdateRoleDto } from './dto/update-role.dto';
 import { User } from './entities/user.entity';
 import { RolesGuard } from 'src/auth/guards/roles.guards';
 
@@ -64,7 +65,6 @@ export class UsersController {
     @CurrentUser() user: User,
     @Body() changePasswordDto: ChangePasswordDto,
   ): Promise<{ message: string }> {
-    console.log('userId', user);
     return await this.usersService.changePassword(user.id, changePasswordDto);
   }
 
@@ -72,9 +72,9 @@ export class UsersController {
   @Delete('me')
   @HttpCode(HttpStatus.OK)
   async deleteAccount(
-    @CurrentUser('id') userId: number,
+    @CurrentUser() user: User,
   ): Promise<{ message: string }> {
-    return await this.usersService.remove(userId);
+    return await this.usersService.remove(user.id);
   }
 
   //Delete user by Id (for admin purpose)
@@ -85,8 +85,10 @@ export class UsersController {
     return await this.usersService.remove(id);
   }
 
+  //Change a user's role (for admin purpose)
   @Patch('role')
-  async updateUserRole(@Body('email') email: string, @Body('role') role: Role) {
-    return this.usersService.updateRole(email, role);
+  @Roles(Role.ADMIN)
+  async updateUserRole(@Body() updateRoleDto: UpdateRoleDto) {
+    return this.usersService.updateRole(updateRoleDto.email, updateRoleDto.role);
   }
 }

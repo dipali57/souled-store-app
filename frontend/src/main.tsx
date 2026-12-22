@@ -9,28 +9,28 @@ import { Toaster } from "react-hot-toast";
 
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
-      <Provider store={store}>
-    <AuthProvider>
+    <Provider store={store}>
+      <AuthProvider>
         <Toaster
           position="top-right"
           reverseOrder={false}
           toastOptions={{
             style: {
-              background: "red",
-              color: "white",
+              // background: "red",
+              color: "black",
               zIndex: 9999,
-              marginTop: "60px"
+              marginTop: "60px",
             },
             success: {
               duration: 3000,
-              style: {
-                background: "#b91010",
-              },
+              // style: {
+              //   background: "#b91010",
+              // },
             },
           }}
         />
         <AppRoutes />
-    </AuthProvider>
-      </Provider>
+      </AuthProvider>
+    </Provider>
   </BrowserRouter>,
 );

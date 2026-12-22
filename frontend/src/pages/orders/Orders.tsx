@@ -12,8 +12,10 @@ const Orders: React.FC = () => {
         return "text-green-600";
       case "shipped":
         return "text-blue-600";
+      case "confirmed":
       case "processing":
         return "text-yellow-600";
+      case "canceled":
       case "cancelled":
         return "text-red-600";
       case "return received":

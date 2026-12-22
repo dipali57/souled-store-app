@@ -1,0 +1,19 @@
+import { IsOptional, IsNumberString, IsEnum } from 'class-validator';
+
+export class GetReviewsQueryDto {
+  @IsOptional()
+  @IsNumberString()
+  page?: string;
+
+  @IsOptional()
+  @IsNumberString()
+  limit?: string;
+
+  @IsOptional()
+  @IsNumberString()
+  productId?: string;
+
+  @IsOptional()
+  @IsEnum(['ASC', 'DESC'])
+  sort?: 'ASC' | 'DESC';
+}

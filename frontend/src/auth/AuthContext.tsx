@@ -15,6 +15,7 @@ import { useDispatch } from "react-redux";
 import { userApi } from "../pages/user/redux/user.api";
 import { cartApi } from "../pages/cart/redux/cart.api";
 import { wishlistApi } from "../pages/wishlist/redux/wishlist.api";
+import { clearSelectedItems } from "../pages/cart/redux/cart.slice";
 
 export interface User {
   id: string;
@@ -64,6 +65,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     userSpecificApis.forEach(api => {
       dispatch(api.util.resetApiState());
     });
+
+    // Cart selection belongs to the previous session's user
+    dispatch(clearSelectedItems());
 
     console.log('All user-specific caches reset at:', new Date().toISOString());
   }, [dispatch]);

@@ -28,4 +28,8 @@ export class CreateProductDTO {
   @IsOptional()
   @IsString()
   sku?: string;
+
+  @IsOptional()
+  @IsString()
+  image?: string;
 }

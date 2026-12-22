@@ -13,9 +13,15 @@ export const Navbar = () => {
   const { wishlistCount } = useWishlist();
   const cartCount = data?.totalItems ?? 0;
   const { pathname, search } = useLocation();
+  // Compare path and the `category` query param separately, so extra params
+  // (or their order) don't break the active state.
   const isActive = (path: string) => {
-    const currentPath = pathname + search;
-    return path === "/" ? pathname === "/" : currentPath === path;
+    const target = new URL(path, window.location.origin);
+    if (target.pathname === "/") return pathname === "/";
+    if (pathname.toLowerCase() !== target.pathname.toLowerCase()) return false;
+    const wanted = target.searchParams.get("category");
+    const current = new URLSearchParams(search).get("category");
+    return wanted === null ? true : wanted === current?.toLowerCase();
   };
 
   const navLinks = [
@@ -69,15 +75,16 @@ export const Navbar = () => {
                 <Link
                   key={name}
                   to={path}
-                  className={`relative font-medium py-2 ${
+                  aria-current={active ? "page" : undefined}
+                  className={`group relative font-medium py-2 transition-colors ${
                     active ? "text-red-600" : "text-gray-700 hover:text-red-600"
                   }`}
                 >
                   {name}
-                  {/* Line indicator */}
+                  {/* Line indicator: full width when active, grows on hover */}
                   <span
-                    className={`absolute bottom-0 left-1/2 -translate-x-1/2 h-1 bg-red-600 ${
-                      active ? "w-10" : "w-0 hover:w-10"
+                    className={`absolute -bottom-1 left-1/2 -translate-x-1/2 h-1 rounded-full bg-red-600 transition-all duration-300 ${
+                      active ? "w-full" : "w-0 group-hover:w-full"
                     }`}
                   />
                 </Link>
@@ -114,7 +121,7 @@ export const Navbar = () => {
             if (!show) return null;
             const active = isActive(path);
             return (
-              <Link key={name} to={path} className="relative px-3 pb-3">
+              <Link key={name} to={path} className="group relative px-3 pb-3">
                 <Icon
                   className={`cursor-pointer ${active ? "text-red-600" : "text-gray-700 hover:text-red-600"}`}
                 />
@@ -125,8 +132,8 @@ export const Navbar = () => {
                 )}
                 {/* Line indicator */}
                 <span
-                  className={`absolute bottom-0 left-1/2 -translate-x-1/2 h-1 bg-red-600 ${
-                    active ? "w-10" : "w-0 hover:w-10"
+                  className={`absolute bottom-0 left-1/2 -translate-x-1/2 h-1 rounded-full bg-red-600 transition-all duration-300 ${
+                    active ? "w-10" : "w-0 group-hover:w-10"
                   }`}
                 />
               </Link>

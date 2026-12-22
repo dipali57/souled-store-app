@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString } from "@nestjs/class-validator";
+import { IsNotEmpty, IsOptional, IsString } from "@nestjs/class-validator";
 
 
 export class CreateCategoryDto {
@@ -6,7 +6,7 @@ export class CreateCategoryDto {
   @IsString()
   name: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
-  description: string;
+  description?: string;
 }

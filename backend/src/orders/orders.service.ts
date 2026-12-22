@@ -9,7 +9,12 @@ import { Order } from './entities/order.entity';
 import { User } from 'src/users/entities/user.entity';
 import { CartService } from 'src/cart/cart.service';
 import { OrderItemService } from 'src/order-item/order-item.service';
-import { UpdateOrderDto } from './dto/update-order.dto';
+import {
+  ORDER_STATUS_TRANSITIONS,
+  OrderStatus,
+  UpdateOrderDto,
+} from './dto/update-order.dto';
+import { Product } from 'src/products/entities/product.entity';
 
 @Injectable()
 export class OrdersService {
@@ -37,6 +42,7 @@ export class OrdersService {
   async findAllOrders() {
     return this.ordersRepo.find({
       relations: ['user', 'orderItems', 'orderItems.product'],
+      order: { orderDate: 'DESC' },
     });
   }
 
@@ -68,7 +74,7 @@ export class OrdersService {
     const order = this.ordersRepo.create({
       user: { id: user.id },
       totalAmount,
-      status: 'Pending',
+      status: OrderStatus.PENDING,
     });
 
     const savedOrder = await this.ordersRepo.save(order);
@@ -94,14 +100,47 @@ export class OrdersService {
   async updateOrderStatus(
     orderId: number,
     updateOrderStatusDto: UpdateOrderDto,
-  ): Promise<void> {
-    const { status } = updateOrderStatusDto;
-    const order = await this.ordersRepo.findOne({ where: { id: orderId } });
-    if (!order) {
-      throw new NotFoundException(`Order with ID ${orderId} not found`);
-    }
-    order.status = status;
-    await this.ordersRepo.save(order);
+  ): Promise<Order> {
+    const { status: nextStatus } = updateOrderStatusDto;
+
+    return this.ordersRepo.manager.transaction(async (manager) => {
+      const order = await manager.findOne(Order, {
+        where: { id: orderId },
+        relations: ['orderItems', 'orderItems.product'],
+      });
+      if (!order) {
+        throw new NotFoundException(`Order with ID ${orderId} not found`);
+      }
+
+      const currentStatus = order.status.toLowerCase() as OrderStatus;
+      if (currentStatus === nextStatus) {
+        return order;
+      }
+
+      const allowed = ORDER_STATUS_TRANSITIONS[currentStatus] ?? [];
+      if (!allowed.includes(nextStatus)) {
+        throw new BadRequestException(
+          `Cannot change order status from "${currentStatus}" to "${nextStatus}"`,
+        );
+      }
+
+      // Stock was reserved at checkout; give it back when an order is canceled.
+      if (nextStatus === OrderStatus.CANCELED) {
+        for (const item of order.orderItems) {
+          if (item.product) {
+            await manager.increment(
+              Product,
+              { id: item.product.id },
+              'stock',
+              item.quantity,
+            );
+          }
+        }
+      }
+
+      order.status = nextStatus;
+      return manager.save(order);
+    });
   }
 
   async hasPurchasedProduct(
